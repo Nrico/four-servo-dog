@@ -1,0 +1,28 @@
+partdown 3
+part "Clutch servo" {
+  material "Servo" (density: 2400 kg/m3)
+  mass 16 g
+  color "#2c2f31"
+  bought
+  designation "Bambu Lab 9g servo with clutch protection, 180 degree, PG001"
+  // Case, ears, ear holes, tower and shaft from Bambu's drawing and 3D model of the PG001. Weight is the store's 16 g; the drawing says 9 g
+  param long = 23 mm in 22.8..23.2 mm "Case length"
+  param thick = 12 mm in 11.8..12.2 mm "Case thickness"
+  sketch case_plan on xy { case = rect(long, thick, center: [5.4 mm, 0]) }
+  case = extrude(case_plan, 23.2 mm)
+  // Screw ears, which hold the servo sideways
+  sketch ear_plan on xy(16.3 mm) { ears = rect(32.5 mm, thick, center: [5.4 mm, 0]) - repeat(circle(d: 2.2 mm), at: [[-8.5 mm, 0], [19.3 mm, 0]]) }
+  ears = extrude(ear_plan, 2.4 mm)
+  // Gear tower
+  sketch tower_plan on xy(23 mm) { tower = circle(d: 11.2 mm) + circle(d: 5.4 mm, center: [6.2 mm, 0]) }
+  tower = extrude(tower_plan, 4.3 mm)
+  sketch shaft_plan on xy(27 mm) { shaft = circle(d: 4.7 mm) }
+  shaft = extrude(shaft_plan, 4.4 mm)
+  color shaft "#f2f2ee"
+  // rough: where the cable comes out, which Bambu's model leaves out
+  sketch cable_plan on xy(4.5 mm) { cable = rect(1.6 mm, 4 mm, center: [-6.8 mm, 0]) }
+  cable = extrude(cable_plan, 2 mm)
+  color cable "#c98a1b"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame turn = place(origin: [0, 0, 28.5 mm], z: [0, 0, 1], x: [1, 0, 0])
+}

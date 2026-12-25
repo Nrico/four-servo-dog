@@ -1,0 +1,41 @@
+partdown 3
+assembly "Four-servo robot dog" {
+  use chassis = part("chassis.part")
+  use servo = part("servo.part", copies: 4)
+  use battery = part("battery.part")
+  use strap = part("strap.part")
+  use shield = part("shield.part")
+  use core = part("core.part")
+  use switch = part("switch.part")
+  use leg_fl = part("leg.part")
+  use leg_fr = part("leg.part")
+  use leg_rl = part("leg.part")
+  use leg_rr = part("leg.part")
+  use horns = part("horn.part", copies: 4)
+
+  // Everything is fixed to the frame; z = 0 is the floor and -Y is the front
+  joint chassis_place = fixed(world, chassis.base, same_way: true)
+  joint strap_seat = fixed(chassis.base, strap.base, same_way: true)
+  joint battery_seat = fixed(chassis.pack, battery.seat, same_way: true)
+  joint shield_seat = fixed(chassis.shield, shield.seat, same_way: true)
+  joint switch_seat = fixed(chassis.switch, switch.seat, same_way: true)
+  joint core_seat = fixed(chassis.shield, core.seat, same_way: true)
+  joint servo_fl = fixed(chassis.servo_fl, servo[0].seat, same_way: true)
+  joint servo_fr = fixed(chassis.servo_fr, servo[1].seat, same_way: true)
+  joint servo_rl = fixed(chassis.servo_rl, servo[2].seat, same_way: true)
+  joint servo_rr = fixed(chassis.servo_rr, servo[3].seat, same_way: true)
+
+  // One servo turns each leg. On the dog's right, positive swings the foot forward; on its left, back
+  frame axis_fl = place(origin: [33 mm, -51 mm, 50 mm], z: [1, 0, 0], x: [0, 1, 0])
+  joint hip_fl = revolute(axis_fl, leg_fl.hip, same_way: true, limit: -45..45 deg)
+  joint horn_fl = fixed(leg_fl.horn, horns[0].hub_end, same_way: true)
+  frame axis_fr = place(origin: [-33 mm, -51 mm, 50 mm], z: [-1, 0, 0], x: [0, -1, 0])
+  joint hip_fr = revolute(axis_fr, leg_fr.hip, same_way: true, limit: -45..45 deg)
+  joint horn_fr = fixed(leg_fr.horn, horns[1].hub_end, same_way: true)
+  frame axis_rl = place(origin: [33 mm, 51 mm, 50 mm], z: [1, 0, 0], x: [0, 1, 0])
+  joint hip_rl = revolute(axis_rl, leg_rl.hip, same_way: true, limit: -45..45 deg)
+  joint horn_rl = fixed(leg_rl.horn, horns[2].hub_end, same_way: true)
+  frame axis_rr = place(origin: [-33 mm, 51 mm, 50 mm], z: [-1, 0, 0], x: [0, -1, 0])
+  joint hip_rr = revolute(axis_rr, leg_rr.hip, same_way: true, limit: -45..45 deg)
+  joint horn_rr = fixed(leg_rr.horn, horns[3].hub_end, same_way: true)
+}

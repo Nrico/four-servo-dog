@@ -1,0 +1,28 @@
+partdown 3
+part "Leg" {
+  material "PLA"
+  color "#69747f"
+  made by print(walls: 3, infill: 25)
+  or made by print(process: "SLS"), material "PA12"
+
+  param thick = 4.6 mm in 4.2..6 mm "Thickness"
+  // A straight strip down from the hip to a curved foot that rolls. All four legs are the same
+  sketch plan on xy {
+    hub = circle(d: 11 mm)
+    limb = polygon([[-5 mm, 0], [5 mm, 0], [3.6 mm, -46 mm], [-3.6 mm, -46 mm]])
+    foot = path([-11.658 mm, -46.657 mm], arc([11.658 mm, -46.657 mm], through: [0, -50 mm]), line([9.856 mm, -43.774 mm]), line([3.4 mm, -42 mm]), line([-3.4 mm, -42 mm]), line([-9.856 mm, -43.774 mm]))
+    outline = hub + limb + foot
+  }
+  limb = extrude(plan, thick)
+  // Slot that the servo horn drops into, a little longer than the arm
+  sketch horn_plan on limb.bottom { horn = slot(from: [0, 0], to: [0, 15 mm], width: 5.9 mm, end_width: 4.3 mm) + circle(d: 7.4 mm) }
+  horn_pocket = cut(horn_plan, depth: 1.6 mm)
+  // Way in for the horn's own screw and the driver
+  middle_hole = hole(limb.top, at: [0, 0], d: 6 mm)
+  // Slot for two M2 screws, so that whichever holes in the horn line up can be used
+  sketch screw_plan on limb.top { screws = slot(from: [0, -7.5 mm], to: [0, -14 mm], width: 2.3 mm) }
+  screw_slot = cut(screw_plan)
+  frame hip = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame horn = place(origin: [0, 0, -2.5 mm], z: [0, 0, 1], x: [0, -1, 0])
+  frame print_bed = place(limb.bottom, at: [0, 0])
+}

@@ -1,0 +1,26 @@
+partdown 3
+part "Power switch" {
+  material "FR4" (density: 1850 kg/m3)
+  mass 4.1 g
+  color "#1b1d22"
+  bought
+  designation "Bambu Lab power switch module, XA007"
+  // From Bambu's 3D model. The origin is the screw hole, at the underside; the board lies toward -Y, and OFF is toward the hole
+  sketch board_plan on xy { board = rect(32 mm, 14.5 mm, center: [0, -10.25 mm], corner: 1 mm) + circle(d: 6 mm) + rect(6 mm, 4 mm, center: [0, -2 mm]) - circle(d: 2.7 mm) }
+  board = extrude(board_plan, 1.6 mm)
+  // Two sockets that open toward the ends
+  sketch socket_plan on board.top { sockets = rect(7.8 mm, 10 mm, center: [11.6 mm, -11 mm]) + rect(7.8 mm, 10 mm, center: [-11.6 mm, -11 mm]) }
+  sockets = extrude(socket_plan, 6 mm)
+  color sockets "#efe9d8"
+  sketch body_plan on board.top { body = rect(6.7 mm, 12.7 mm, center: [0, -11 mm]) }
+  body = extrude(body_plan, 7.3 mm)
+  color body "#c4c7c9"
+  sketch knob_plan on body.top { knob = rect(3.9 mm, 3.9 mm, center: [0, -12 mm]) }
+  knob = extrude(knob_plan, 6.28 mm)
+  color knob "#33373b"
+  // Solder pins under the board
+  sketch pin_plan on xy(0.1 mm) { pins = rect(1.3 mm, 0.8 mm, center: [0, -6.2 mm]) + rect(1.3 mm, 0.8 mm, center: [0, -11 mm]) + rect(1.3 mm, 0.8 mm, center: [0, -15.8 mm]) }
+  pins = extrude(pin_plan, 4.7 mm, down: true)
+  color pins "#c9cccd"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

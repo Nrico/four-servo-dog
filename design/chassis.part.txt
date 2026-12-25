@@ -1,0 +1,73 @@
+partdown 3
+part "Frame" {
+  material "PLA"
+  color "#69747f"
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+
+  param hip_y = 51 mm "Hip distance from the middle"
+  param hip_z = 50 mm "Hip height"
+  param deck = 7 mm in 7..8 mm "Rail height"
+  let bar = 3.2 mm
+  let under = hip_z + 6.2 mm
+  let top = under + deck
+  let pack_y = -14.4 mm
+  let board_y = 17.4 mm
+  let board_x = 0.3 mm
+  let switch_y = 35.4 mm
+  // An open ladder: two rails and the bars that something is fixed to. It prints upside down with no supports
+  sketch rail_plan on xy(top) { rails = rect(4 mm, 123.7 mm, center: [16.2 mm, 0]) + rect(4 mm, 123.7 mm, center: [-16.2 mm, 0]) }
+  rails = extrude(rail_plan, deck, down: true)
+  sketch bar_plan on xy(top) {
+    end_bars = rect(34 mm, 2.4 mm, center: [0, 60.65 mm]) + rect(34 mm, 2.4 mm, center: [0, -60.65 mm]) + rect(34 mm, 2.4 mm, center: [0, 35.05 mm])
+    // The battery strap hooks over these two
+    strap_bars = rect(34 mm, 3 mm, center: [0, pack_y - 12.8 mm]) + rect(34 mm, 3 mm, center: [0, pack_y + 12.8 mm])
+    // Arms that carry the battery's end stops
+    stop_arms = rect(12.2 mm, 6 mm, center: [22.6 mm, pack_y - 7.1 mm]) + rect(12.2 mm, 6 mm, center: [-22.6 mm, pack_y - 7.1 mm])
+    all = end_bars + strap_bars + stop_arms
+  }
+  bars = extrude(bar_plan, bar, down: true)
+  // Four pads for the shield's corner screws, thick enough that no screw tip comes through
+  sketch pad_plan on xy(top) {
+    pads = repeat(circle(d: 6.6 mm), at: [[board_x - 12 mm, board_y - 11.5 mm], [board_x + 12 mm, board_y - 11.5 mm], [board_x - 12 mm, board_y + 11.5 mm], [board_x + 12 mm, board_y + 11.5 mm]]) + rect(6.2 mm, 6.6 mm, center: [15.1 mm, board_y - 11.5 mm]) + rect(6.2 mm, 6.6 mm, center: [15.1 mm, board_y + 11.5 mm]) + rect(6.5 mm, 6.6 mm, center: [-14.95 mm, board_y - 11.5 mm]) + rect(6.5 mm, 6.6 mm, center: [-14.95 mm, board_y + 11.5 mm])
+  }
+  pads = extrude(pad_plan, deck, down: true)
+  // Eight posts that the servo ears screw against
+  sketch post_plan on xy(top) { posts = rect(7 mm, 4.5 mm, center: [14.7 mm, hip_y - 19.4 mm]) + rect(7 mm, 4.5 mm, center: [14.7 mm, hip_y + 8.6 mm]) + rect(7 mm, 4.5 mm, center: [14.7 mm, 19.4 mm - hip_y]) + rect(7 mm, 4.5 mm, center: [14.7 mm, -hip_y - 8.6 mm]) + rect(7 mm, 4.5 mm, center: [-14.7 mm, hip_y - 19.4 mm]) + rect(7 mm, 4.5 mm, center: [-14.7 mm, hip_y + 8.6 mm]) + rect(7 mm, 4.5 mm, center: [-14.7 mm, 19.4 mm - hip_y]) + rect(7 mm, 4.5 mm, center: [-14.7 mm, -hip_y - 8.6 mm]) }
+  posts = extrude(post_plan, top - hip_z + 3.6 mm, down: true)
+  // Stops at the battery's two ends, off to one side so that its lead has room
+  sketch stop_plan on xy(top) { stops = rect(2.8 mm, 8 mm, center: [27.3 mm, pack_y - 7.1 mm]) + rect(2.8 mm, 8 mm, center: [-27.3 mm, pack_y - 7.1 mm]) }
+  stops = extrude(stop_plan, deck + 7 mm, down: true)
+  // Thicker rail where the USB-C opening is cut out of it
+  sketch rib_plan on xy(top) { rib = polygon([[18 mm, 6 mm], [20.4 mm, 9.5 mm], [20.4 mm, 25.3 mm], [18 mm, 28.8 mm]]) }
+  rib = extrude(rib_plan, deck, down: true)
+  // Room for the antenna end of the core to pass the right rail, and for a USB-C plug under the left one
+  sketch relief_plan on xy(top) { relief = rect(1.4 mm, 14.8 mm, center: [-13.9 mm, board_y]) }
+  relief = cut(relief_plan, depth: deck + 1 mm)
+  sketch usb_plan on xy(under + 2.4 mm) { usb = rect(8 mm, 13.6 mm, center: [17 mm, board_y]) }
+  usb_relief = cut(usb_plan, depth: 2.4 mm)
+  // The power switch lies across the back: its ear screws to this block, and its ends drop into the rails so it can't turn
+  sketch switch_block_plan on xy(top) { block = rect(10.4 mm, 5.4 mm, center: [0, switch_y + 0.5 mm]) }
+  switch_block = extrude(switch_block_plan, 6 mm, down: true)
+  sketch switch_seat_plan on xy(top) { seat = rect(7.2 mm, 7 mm, center: [0, switch_y]) + rect(32.6 mm, 15.1 mm, center: [0, switch_y + 10.25 mm]) }
+  switch_seat = cut(switch_seat_plan, depth: 1.6 mm)
+  sketch switch_screw_plan on xy(top) { hole = circle(d: 1.7 mm, center: [0, switch_y]) }
+  switch_screw = cut(switch_screw_plan, depth: 4.75 mm)
+  // The shield's M2 screws bite into the pads
+  sketch board_screw_plan on xy(top) { holes = repeat(circle(d: 1.7 mm), at: [[board_x - 12 mm, board_y - 11.5 mm], [board_x + 12 mm, board_y - 11.5 mm], [board_x - 12 mm, board_y + 11.5 mm], [board_x + 12 mm, board_y + 11.5 mm]]) }
+  board_screws = cut(board_screw_plan, depth: 4.6 mm)
+  // The servos' own long screws, at the drawing's 27.8 mm spacing
+  sketch ear_screw_plan on yz(18.2 mm) { holes = repeat(circle(d: 1.7 mm), at: [[hip_y + 8.5 mm, hip_z], [hip_y - 19.3 mm, hip_z], [-hip_y - 8.5 mm, hip_z], [19.3 mm - hip_y, hip_z]]) }
+  ear_screws_l = cut(ear_screw_plan, depth: 5.8 mm)
+  sketch ear_screw_plan_r on yz(-12.4 mm) { holes = repeat(circle(d: 1.7 mm), at: [[hip_y + 8.5 mm, hip_z], [hip_y - 19.3 mm, hip_z], [-hip_y - 8.5 mm, hip_z], [19.3 mm - hip_y, hip_z]]) }
+  ear_screws_r = cut(ear_screw_plan_r, depth: 5.8 mm)
+  frame base = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(rails.top, at: [0, 0])
+  frame servo_fl = place(origin: [2 mm, -hip_y, hip_z], z: [1, 0, 0], x: [0, 1, 0])
+  frame servo_fr = place(origin: [-2 mm, -hip_y, hip_z], z: [-1, 0, 0], x: [0, 1, 0])
+  frame servo_rl = place(origin: [2 mm, hip_y, hip_z], z: [1, 0, 0], x: [0, -1, 0])
+  frame servo_rr = place(origin: [-2 mm, hip_y, hip_z], z: [-1, 0, 0], x: [0, -1, 0])
+  frame pack = place(origin: [0, pack_y, under - 0.2 mm], z: [0, 0, -1], x: [-1, 0, 0])
+  frame switch = place(origin: [0, switch_y, top - 1.6 mm], z: [0, 0, 1], x: [-1, 0, 0])
+  frame shield = place(origin: [board_x, board_y, top], z: [0, 0, 1], x: [0, 1, 0])
+}

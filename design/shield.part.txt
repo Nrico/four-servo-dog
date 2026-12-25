@@ -1,0 +1,27 @@
+partdown 3
+part "Receiver shield" {
+  material "FR4" (density: 1850 kg/m3)
+  mass 6 g
+  color "#1b1d22"
+  bought
+  designation "Bambu Lab CyberBrick Remote Control Receiver Shield, XA004"
+  // Board, holes, sockets and pins from Bambu's 3D model; small parts are left out
+  sketch board_plan on xy { board = rect(29 mm, 30 mm, corner: 3 mm) - repeat(circle(d: 2.7 mm), at: [[-11.5 mm, -12 mm], [11.5 mm, -12 mm], [-11.5 mm, 12 mm], [11.5 mm, 12 mm]]) }
+  board = extrude(board_plan, 1.6 mm)
+  // Battery socket at the edge
+  sketch power_plan on board.top { power = rect(10 mm, 7.8 mm, center: [0, -11.1 mm]) }
+  power = extrude(power_plan, 6 mm)
+  color power "#efe9d8"
+  // rough: the four servo plugs standing on the pins. 1 and 2 on the left, 3 and 4 on the right
+  sketch plug_plan on board.top { plugs = rect(7.6 mm, 5.1 mm, center: [-4.2 mm, 2.5 mm]) + rect(7.6 mm, 5.1 mm, center: [4.2 mm, 2.5 mm]) }
+  plugs = extrude(plug_plan, 16.5 mm)
+  color plugs "#26282a"
+  sketch side_plan on board.top { sides = rect(4.4 mm, 5.4 mm, center: [12.3 mm, 4 mm]) + rect(4.4 mm, 4.3 mm, center: [12.3 mm, -2.5 mm]) + rect(4.4 mm, 5.4 mm, center: [-12.3 mm, 4 mm]) + rect(4.4 mm, 4.3 mm, center: [-12.3 mm, -2.5 mm]) }
+  sides = extrude(side_plan, 3 mm)
+  color sides "#efe9d8"
+  // Two sockets underneath that the core plugs into
+  sketch socket_plan on board.bottom { sockets = rect(4.2 mm, 16.3 mm, center: [7 mm, 0]) + rect(4.2 mm, 16.3 mm, center: [-7 mm, 0]) }
+  sockets = extrude(socket_plan, 4.3 mm)
+  color sockets "#26282a"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

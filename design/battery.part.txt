@@ -1,0 +1,15 @@
+partdown 3
+part "Battery pack" {
+  material "Battery" (density: 2300 kg/m3)
+  mass 50 g
+  color "#1f6fd6"
+  bought
+  designation "Bambu Lab 14500 7.4 V 800 mAh Li-ion pack, PC003"
+  // Size from Bambu's 3D model: two cells side by side, 28.4 x 16.3 x 51 mm. The lead leaves one end, near one flat side
+  sketch end_view on yz(-25.5 mm) { pack = rect(28.4 mm, 16.3 mm, center: [0, 8.15 mm], corner: 7 mm) }
+  pack = extrude(end_view, 51 mm)
+  sketch lead_view on yz(25.4 mm) { leads = circle(d: 2 mm, center: [1.15 mm, 1.4 mm]) + circle(d: 2 mm, center: [-1.15 mm, 1.4 mm]) }
+  leads = extrude(lead_view, 4 mm)
+  color leads "#c0392b"
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

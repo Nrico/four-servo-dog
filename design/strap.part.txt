@@ -1,0 +1,16 @@
+partdown 3
+part "Battery strap" {
+  material "PLA"
+  color "#69747f"
+  made by print(walls: 3, infill: 20)
+  or made by print(process: "SLS"), material "PA12"
+
+  param width = 12 mm "Width"
+  // One springy band under the battery. Its hooks click over the frame's two bars; pull the end tabs outward to open it
+  sketch profile on yz {
+    band = polygon([[-19.2 mm, 37.9 mm], [19.2 mm, 37.9 mm], [19.2 mm, 39.4 mm], [16 mm, 39.5 mm], [16 mm, 65.5 mm], [14.5 mm, 65.5 mm], [13.3 mm, 64.5 mm], [13.3 mm, 63.3 mm], [14.5 mm, 63.3 mm], [14.5 mm, 42.4 mm], [11.5 mm, 39.4 mm], [-11.5 mm, 39.4 mm], [-14.5 mm, 42.4 mm], [-14.5 mm, 63.3 mm], [-13.3 mm, 63.3 mm], [-13.3 mm, 64.5 mm], [-14.5 mm, 65.5 mm], [-16 mm, 65.5 mm], [-16 mm, 39.5 mm], [-19.2 mm, 39.4 mm]])
+  }
+  band = extrude(profile, width, both: true)
+  frame base = place(origin: [0, 14.4 mm, 0], z: [0, 0, 1], x: [1, 0, 0])
+  frame print_bed = place(band.start, at: [0, 0])
+}
